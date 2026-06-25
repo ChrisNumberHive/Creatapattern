@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pattern Playground</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #181b22;
+    --panel-2: #20242d;
+    --border: #2a2f3a;
+    --text: #e6e8ee;
+    --muted: #9097a3;
+    --accent: #6aa3ff;
+    --accent-hover: #84b5ff;
+    --danger: #ff6a6a;
+    --good: #5dd39e;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  .app {
+    display: flex;
+    gap: 24px;
+    padding: 24px;
+    max-width: 1300px;
+    margin: 0 auto;
+    align-items: flex-start;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0 0 4px 0;
+    font-weight: 600;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .grid-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  canvas {
+    display: block;
+    background: #fff;
+    border-radius: 6px;
+    cursor: crosshair;
+    image-rendering: pixelated;
+  }
+  .controls {
+    width: 380px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .rules-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rules-group + .rules-group { margin-top: 14px; }
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+  }
+  .swatch.white { background: #fff; }
+  .swatch.black { background: #000; border-color: #000; }
+  .rule-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--panel-2);
+  }
+  .rule-row .label { flex: 1; color: var(--text); }
+  .rule-row .count {
+    display: inline-block;
+    min-width: 14px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .toggle {
+    background: #fff;
+    color: #000;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 60px;
+    text-align: center;
+    transition: background .1s;
+  }
+  .toggle.black {
+    background: #000;
+    color: #fff;
+    border-color: #000;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.action {
+    flex: 1;
+    background: var(--accent);
+    color: #0f1115;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .1s;
+  }
+  button.action:hover { background: var(--accent-hover); }
+  button.action.secondary {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  button.action.secondary:hover { background: #2a2f3a; }
+  button.action.danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--border);
+  }
+  .status {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+  .status .ok { color: var(--good); }
+  .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .preset {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .preset:hover { background: #2a2f3a; }
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin: 0 0 10px 0;
+  }
+  .speed-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .speed-row input[type=range] { flex: 1; }
+  .credit {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 10px;
+    letter-spacing: 0.3px;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="grid-wrap">
+    <h1>Pattern Playground</h1>
+    <div class="subtitle">Click cells to paint. Set rules. Execute and watch.</div>
+    <canvas id="grid" width="500" height="500"></canvas>
+    <div class="credit">brought to you by Number Hive</div>
+  </div>
+
+  <div class="controls">
+    <div class="card">
+      <p class="section-title">Rules</p>
+
+      <div class="rules-group">
+        <div class="group-header">
+          <span class="swatch white"></span>
+          If WHITE and touching N blacks →
+        </div>
+        <div class="rules" id="rulesWhite"></div>
+      </div>
+
+      <div class="rules-group">
+        <div class="group-header">
+          <span class="swatch black"></span>
+          If BLACK and touching N blacks →
+        </div>
+        <div class="rules" id="rulesBlack"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">Presets</p>
+      <div class="preset-row">
+        <button class="preset" data-preset="life">Conway's Life</button>
+        <button class="preset" data-preset="highlife">HighLife</button>
+        <button class="preset" data-preset="seeds">Seeds</button>
+        <button class="preset" data-preset="majority">Majority</button>
+        <button class="preset" data-preset="invert">Invert</button>
+        <button class="preset" data-preset="stay">Reset (Stay)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="speed-row">
+        <span>Speed</span>
+        <input type="range" id="speed" min="20" max="500" value="100" step="10">
+        <span id="speedLabel">100ms</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="btn-row">
+        <button class="action" id="execute">Execute Rules</button>
+        <button class="action secondary" id="step">Step</button>
+      </div>
+      <div class="btn-row" style="margin-top: 8px;">
+        <button class="action secondary" id="random">Randomize</button>
+        <button class="action danger" id="clear">Clear</button>
+      </div>
+      <div class="status">
+        <span>Generation: <strong id="gen">0</strong></span>
+        <span id="state">Idle</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SIZE = 50;
+  const CELL = 10;
+  const canvas = document.getElementById('grid');
+  const ctx = canvas.getContext('2d');
+
+  let grid = makeGrid();
+  // rules[currentState][neighborCount] = nextState
+  // currentState: 0 = white, 1 = black; neighborCount: 0..8
+  // Default: "stay the same"
+  let rules = [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0], // white stays white
+    [1, 1, 1, 1, 1, 1, 1, 1, 1]  // black stays black
+  ];
+
+  let timer = null;
+  let generation = 0;
+  let history = [];
+  let speed = 100;
+
+  function makeGrid() {
+    return Array.from({length: SIZE}, () => new Uint8Array(SIZE));
+  }
+
+  function gridKey(g) {
+    let s = '';
+    for (let y = 0; y < SIZE; y++) s += String.fromCharCode(...g[y]);
+    return s;
+  }
+
+  function draw() {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000';
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        if (grid[y][x]) ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      }
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= SIZE; i++) {
+      ctx.moveTo(i * CELL + 0.5, 0);
+      ctx.lineTo(i * CELL + 0.5, SIZE * CELL);
+      ctx.moveTo(0, i * CELL + 0.5);
+      ctx.lineTo(SIZE * CELL, i * CELL + 0.5);
+    }
+    ctx.stroke();
+  }
+
+  function countNeighbors(g, x, y) {
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE) n += g[ny][nx];
+      }
+    }
+    return n;
+  }
+
+  function stepOnce() {
+    const next = makeGrid();
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        const count = countNeighbors(grid, x, y);
+        next[y][x] = rules[grid[y][x]][count];
+      }
+    }
+    const key = gridKey(next);
+    const prevKey = gridKey(grid);
+    grid = next;
+    generation++;
+    document.getElementById('gen').textContent = generation;
+    draw();
+
+    if (key === prevKey) { stop('Stable'); return false; }
+    if (history.length >= 1 && history[history.length - 1] === key) { stop('Cycle'); return false; }
+    history.push(prevKey);
+    if (history.length > 3) history.shift();
+    return true;
+  }
+
+  function start() {
+    if (timer) return;
+    history = [];
+    document.getElementById('state').innerHTML = '<span class="ok">Running…</span>';
+    document.getElementById('execute').textContent = 'Stop';
+    timer = setInterval(stepOnce, speed);
+  }
+
+  function stop(reason = 'Stopped') {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById('state').innerHTML =
+      (reason === 'Stable' || reason === 'Cycle')
+        ? `<span class="ok">Reached: ${reason}</span>`
+        : `<span>${reason}</span>`;
+    document.getElementById('execute').textContent = 'Execute Rules';
+  }
+
+  function clearGrid() {
+    stop('Idle');
+    grid = makeGrid();
+    generation = 0; history = [];
+    document.getElementById('gen').textContent = '0';
+    document.getElementById('state').textContent = 'Idle';
+    draw();
+  }
+
+  function randomize() {
+    stop('Idle');
+    for (let y = 0; y < SIZE; y++)
+      for (let x = 0; x < SIZE; x++)
+        grid[y][x] = Math.random() < 0.35 ? 1 : 0;
+    generation = 0; history = [];
+    document.getElementById('gen').textContent = '0';
+    document.getElementById('state').textContent = 'Idle';
+    draw();
+  }
+
+  // Build rule UI: two groups (white-state, black-state), each with 0..8
+  function buildRuleGroup(containerId, currentState) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    for (let i = 0; i <= 8; i++) {
+      const row = document.createElement('div');
+      row.className = 'rule-row';
+      row.innerHTML = `
+        <span class="label">Touching <span class="count">${i}</span> ${i === 1 ? 'black' : 'blacks'} →</span>
+        <button class="toggle" data-state="${currentState}" data-i="${i}">White</button>
+      `;
+      container.appendChild(row);
+    }
+  }
+  buildRuleGroup('rulesWhite', 0);
+  buildRuleGroup('rulesBlack', 1);
+
+  function refreshRuleButtons() {
+    document.querySelectorAll('.toggle').forEach(btn => {
+      const state = +btn.dataset.state;
+      const i = +btn.dataset.i;
+      if (rules[state][i] === 1) { btn.classList.add('black'); btn.textContent = 'Black'; }
+      else { btn.classList.remove('black'); btn.textContent = 'White'; }
+    });
+  }
+
+  document.querySelectorAll('.rules-group').forEach(group => {
+    group.addEventListener('click', e => {
+      const btn = e.target.closest('.toggle');
+      if (!btn) return;
+      const state = +btn.dataset.state;
+      const i = +btn.dataset.i;
+      rules[state][i] = rules[state][i] ? 0 : 1;
+      refreshRuleButtons();
+    });
+  });
+
+  // Canvas painting
+  let painting = false;
+  let paintValue = 1;
+  function cellFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor((e.clientX - rect.left) * (canvas.width / rect.width) / CELL);
+    const y = Math.floor((e.clientY - rect.top) * (canvas.height / rect.height) / CELL);
+    if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) return null;
+    return {x, y};
+  }
+  canvas.addEventListener('mousedown', e => {
+    const c = cellFromEvent(e);
+    if (!c) return;
+    paintValue = grid[c.y][c.x] ? 0 : 1;
+    grid[c.y][c.x] = paintValue;
+    painting = true;
+    draw();
+  });
+  canvas.addEventListener('mousemove', e => {
+    if (!painting) return;
+    const c = cellFromEvent(e);
+    if (!c) return;
+    if (grid[c.y][c.x] !== paintValue) {
+      grid[c.y][c.x] = paintValue;
+      draw();
+    }
+  });
+  window.addEventListener('mouseup', () => { painting = false; });
+
+  document.getElementById('execute').addEventListener('click', () => {
+    if (timer) stop('Stopped'); else start();
+  });
+  document.getElementById('step').addEventListener('click', () => { stop('Idle'); stepOnce(); });
+  document.getElementById('clear').addEventListener('click', clearGrid);
+  document.getElementById('random').addEventListener('click', randomize);
+
+  const speedSlider = document.getElementById('speed');
+  const speedLabel = document.getElementById('speedLabel');
+  speedSlider.addEventListener('input', () => {
+    speed = +speedSlider.value;
+    speedLabel.textContent = speed + 'ms';
+    if (timer) { clearInterval(timer); timer = setInterval(stepOnce, speed); }
+  });
+
+  // Presets — each is [whiteRules, blackRules] with indices 0..8
+  const presets = {
+    // Conway's Life (B3/S23): white→black at exactly 3; black survives at 2 or 3
+    life: [
+      [0, 0, 0, 1, 0, 0, 0, 0, 0],
+      [0, 0, 1, 1, 0, 0, 0, 0, 0]
+    ],
+    // HighLife (B36/S23): birth at 3 or 6; survive at 2 or 3
+    highlife: [
+      [0, 0, 0, 1, 0, 0, 1, 0, 0],
+      [0, 0, 1, 1, 0, 0, 0, 0, 0]
+    ],
+    // Seeds (B2/S): birth at 2, no survival — explosive, never settles
+    seeds: [
+      [0, 0, 1, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    // Majority: become majority colour of neighbors
+    majority: [
+      [0, 0, 0, 0, 0, 1, 1, 1, 1], // white flips to black if 5+ black neighbors
+      [0, 0, 0, 0, 1, 1, 1, 1, 1]  // black stays black if 4+ black neighbors
+    ],
+    // Invert every cell every step
+    invert: [
+      [1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    // Stay (no change — neutral starting point)
+    stay: [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    ]
+  };
+  document.querySelectorAll('.preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = presets[btn.dataset.preset];
+      rules = [p[0].slice(), p[1].slice()];
+      refreshRuleButtons();
+    });
+  });
+
+  refreshRuleButtons();
+  draw();
+})();
+</script>
+</body>
+</html>
